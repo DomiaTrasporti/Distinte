@@ -1,0 +1,38 @@
+{
+  "name": "Distinte Trasporti",
+  "short_name": "Distinte",
+  "description": "Gestione e stampa distinte",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "shared_file",
+          "accept": [
+            "text/csv",
+            "text/plain",
+            "application/pdf",
+            ".csv",
+            ".pdf"
+          ]
+        }
+      ]
+    }
+  }
+}
