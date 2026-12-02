@@ -1158,7 +1158,7 @@
       }
     }
   </style>
-<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+</head>
 <body>
   <header class="topbar no-print">
     <div class="topbar-inner">
@@ -1208,7 +1208,7 @@
             <span>UTF-8 e Windows-1252 · Vista Completa per Itinerario e Distinta Sonepar (12CB, 12IS, 12TERM) in tabelle separate editabili con export Excel.</span>
           </div>
           <div class="format-item">
-            <strong>CSV Borderò EMM (,)</strong>
+            <strong>Borderò EMM (CSV / .xls)</strong>
             <span>Riepilogo spedizioni, colli, peso, cubatura, tassative e contrassegni suddivisi per Provincia di destinazione.</span>
           </div>
           <div class="format-item">
@@ -1462,6 +1462,12 @@
       }
 
       function formatDisplayDate(raw) {
+        if (raw instanceof Date && !isNaN(raw.getTime())) {
+          const dd = String(raw.getDate()).padStart(2, '0');
+          const mm = String(raw.getMonth() + 1).padStart(2, '0');
+          const yyyy = raw.getFullYear();
+          return `${dd}/${mm}/${yyyy}`;
+        }
         const t = cleanText(raw);
         if (!t) return '';
         let m = t.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
@@ -1472,6 +1478,17 @@
         if (m) return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/20${m[3]}`;
         m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
         if (m) return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`;
+        if (/^\d{5}(?:\.\d+)?$/.test(t)) {
+          const serial = Number(t);
+          if (serial >= 25000 && serial <= 75000) {
+            const utcMs = Math.round((Math.floor(serial) - 25569) * 86400 * 1000);
+            const d = new Date(utcMs);
+            const dd = String(d.getUTCDate()).padStart(2, '0');
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const yyyy = d.getUTCFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+          }
+        }
         return t;
       }
 
@@ -1685,6 +1702,16 @@
         return map;
       }
 
+      function getRawCell(row, map, candidates) {
+        for (const key of candidates) {
+          const idx = map[key];
+          if (idx !== undefined && idx < row.length) {
+            return row[idx];
+          }
+        }
+        return '';
+      }
+
       function getCell(row, map, candidates) {
         for (const key of candidates) {
           const idx = map[key];
@@ -1695,8 +1722,10 @@
         return '';
       }
 
-      function parseSoneparCsv(text, fileName) {
-        const rawRows = parseCSV(text, ';');
+      function parseSoneparFromMatrix(rowsMatrix, fileName) {
+        const rawRows = (Array.isArray(rowsMatrix) ? rowsMatrix : []).filter(
+          (r) => Array.isArray(r) && r.some((c) => cleanText(c) !== '')
+        );
         if (rawRows.length < 2) {
           throw new Error('Il file CSV Sonepar non contiene righe dati valide.');
         }
@@ -1732,18 +1761,18 @@
           const fraz = getCell(r, map, ['fraz', 'frazione']);
           const prRaw = getCell(r, map, ['pr', 'prov', 'provincia']);
           const { loc, prov } = splitLocProv(locRaw, prRaw);
-          const umRaw = getCell(r, map, ['u m', 'um', 'data']);
-          if (!fileDate && umRaw) fileDate = formatDisplayDate(umRaw);
+          const umRaw = getRawCell(r, map, ['u m', 'um', 'data']);
+          if (!fileDate && cleanText(umRaw)) fileDate = formatDisplayDate(umRaw);
 
           const inco = getCell(r, map, ['inco', 'incoterms']);
-          const colli = Math.max(0, Math.round(parseNumero(getCell(r, map, ['colli']), { thousandsDot: true, fallback: 0 })));
-          const pgb = parseNumero(getCell(r, map, ['p g b', 'pgb']), { thousandsDot: false, fallback: 0 });
-          const sc = parseNumero(getCell(r, map, ['sc m sa', 'sc', 'scmsa']), { thousandsDot: false, fallback: 0 });
-          const fp = parseNumero(getCell(r, map, ['f p', 'fp']), { thousandsDot: false, fallback: 0 });
-          const altri = parseNumero(getCell(r, map, ['altri']), { thousandsDot: false, fallback: 0 });
-          const vol = parseNumero(getCell(r, map, ['vol', 'volume']), { thousandsDot: false, fallback: 0 });
+          const colli = Math.max(0, Math.round(parseNumero(getRawCell(r, map, ['colli']), { thousandsDot: true, fallback: 0 })));
+          const pgb = parseNumero(getRawCell(r, map, ['p g b', 'pgb']), { thousandsDot: false, fallback: 0 });
+          const sc = parseNumero(getRawCell(r, map, ['sc m sa', 'sc', 'scmsa']), { thousandsDot: false, fallback: 0 });
+          const fp = parseNumero(getRawCell(r, map, ['f p', 'fp']), { thousandsDot: false, fallback: 0 });
+          const altri = parseNumero(getRawCell(r, map, ['altri']), { thousandsDot: false, fallback: 0 });
+          const vol = parseNumero(getRawCell(r, map, ['vol', 'volume']), { thousandsDot: false, fallback: 0 });
           const uv = (getCell(r, map, ['uv']) || 'CDM').toUpperCase();
-          const prz = parseNumero(getCell(r, map, ['prz', 'contrassegno', 'da incassare']), { thousandsDot: false, fallback: 0 });
+          const prz = parseNumero(getRawCell(r, map, ['prz', 'contrassegno', 'da incassare']), { thousandsDot: false, fallback: 0 });
           const va = getCell(r, map, ['va', 'valuta']) || 'EUR';
           const ts = getCell(r, map, ['ts']).toUpperCase();
           const note = getCell(r, map, ['note', 'nota']);
@@ -1755,7 +1784,7 @@
             itin,
             seq: getCell(r, map, ['seq']),
             oComm: getCell(r, map, ['o comm', 'ocomm']),
-            um: umRaw,
+            um: cleanText(umRaw),
             doc,
             bolla,
             ragSoc,
@@ -1810,44 +1839,37 @@
           modeBRows,
         };
       }
+
+      function parseSoneparCsv(text, fileName) {
+        const rawRows = parseCSV(text, ';');
+        return parseSoneparFromMatrix(rawRows, fileName);
+      }
       const parseSoneparCSV = parseSoneparCsv;
 
       // =========================================================
-      // EMM CSV PARSER
+      // EMM PARSER (MATRICE XLSX / CSV)
       // =========================================================
-      function parseEmmCsv(text, fileName, forcedDelimiter) {
-        const cleanRaw = String(text == null ? '' : text)
-          .replace(/\u0000/g, '')
-          .replace(/[\uFEFF\uFFFE]/g, '')
-          .trim();
-        const { cleanedText, firstLine, nonEmptyLines } = cleanCsvTextAndFirstLine(cleanRaw);
-        const firstRowLine = (nonEmptyLines && nonEmptyLines[0]) || firstLine || '';
-
-        let sep = forcedDelimiter;
-        if (!sep) {
-          const tabCount = (firstRowLine.match(/\t/g) || []).length;
-          const commaCount = (firstRowLine.match(/,/g) || []).length;
-          const semiCount = (firstRowLine.match(/;/g) || []).length;
-          if (tabCount > commaCount && tabCount >= semiCount) sep = '\t';
-          else if (semiCount > commaCount && semiCount > tabCount) sep = ';';
-          else sep = ',';
-        }
-
-        const rawRows = parseCSV(cleanedText, sep);
+      function parseEmmFromMatrix(rowsMatrix, fileName) {
+        const rawRows = (Array.isArray(rowsMatrix) ? rowsMatrix : []).filter(
+          (r) => Array.isArray(r) && r.some((c) => cleanText(c) !== '')
+        );
         if (rawRows.length < 2) {
-          throw new Error('Il file CSV EMM non contiene righe dati valide.');
+          throw new Error('Il file Borderò EMM non contiene righe dati valide.');
         }
 
         const cleanHeaderCell = (h) =>
           String(h == null ? '' : h)
+            .normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
             .replace(/[\uFEFF\u0000\?]/g, '')
+            .replace(/\s+/g, ' ')
             .trim()
             .toLowerCase();
 
         let hdrIdx = 0;
         for (let i = 0; i < Math.min(rawRows.length, 5); i++) {
           const cand = rawRows[i].map(cleanHeaderCell);
-          if (cand.some((h) => h.includes('n.ro ldv') || h.includes('n.ro mov') || h.includes('nominativo destinatario'))) {
+          if (cand.some((h) => h.includes('n.ro ldv') || h.includes('n.ro mov') || h.includes('nominativo destinatario') || h.includes('citta destinatario'))) {
             hdrIdx = i;
             break;
           }
@@ -1856,7 +1878,6 @@
         const headers = rawRows[hdrIdx].map(cleanHeaderCell);
         const findCol = (keyword) => headers.findIndex((h) => h.includes(keyword));
         const findColBy = (predicate) => headers.findIndex(predicate);
-
         const idxOr = (found, fallback) => (found !== -1 ? found : fallback);
 
         const annoIdx = idxOr(findCol('anno'), 0);
@@ -1901,6 +1922,11 @@
         );
         const borderoIdx = idxOr(findCol('border'), 80);
 
+        const getRawEmmCell = (row, idx) => {
+          if (idx === undefined || idx < 0 || idx >= row.length) return '';
+          return row[idx];
+        };
+
         const getColCell = (row, idx) => {
           if (idx === undefined || idx < 0 || idx >= row.length) return '';
           return cleanText(row[idx]);
@@ -1917,8 +1943,9 @@
 
           const mov = getColCell(r, movIdx);
           const ldv = getColCell(r, ldvIdx);
-          const dataRaw = getColCell(r, dataIdx);
-          if (!fileDate && dataRaw) fileDate = formatDisplayDate(dataRaw);
+          const dataRaw = getRawEmmCell(r, dataIdx);
+          const formattedData = formatDisplayDate(dataRaw);
+          if (!fileDate && formattedData) fileDate = formattedData;
 
           const numBordero = getColCell(r, borderoIdx);
           if (!borderoNumber && numBordero) borderoNumber = numBordero;
@@ -1929,12 +1956,12 @@
           const prRaw = getColCell(r, provIdx);
           const { loc, prov } = splitLocProv(locRaw, prRaw);
 
-          const colli = Math.max(0, Math.round(parseNumero(getColCell(r, colliIdx), { thousandsDot: true, fallback: 0 })));
-          const peso = parseNumero(getColCell(r, pesoIdx), { thousandsDot: false, fallback: 0 });
-          const cubatura = parseNumero(getColCell(r, cubaturaIdx), { thousandsDot: false, fallback: 0 });
+          const colli = Math.max(0, Math.round(parseNumero(getRawEmmCell(r, colliIdx), { thousandsDot: true, fallback: 0 })));
+          const peso = parseNumero(getRawEmmCell(r, pesoIdx), { thousandsDot: false, fallback: 0 });
+          const cubatura = parseNumero(getRawEmmCell(r, cubaturaIdx), { thousandsDot: false, fallback: 0 });
           const tassRaw = getColCell(r, tassativaIdx);
-          const tassativa = tassRaw === '1' || normKey(tassRaw) === 'si';
-          const contrassegno = parseNumero(getColCell(r, contrassegnoIdx), { thousandsDot: false, fallback: 0 });
+          const tassativa = tassRaw === '1' || normKey(tassRaw) === 'si' || tassRaw.toLowerCase() === 'true';
+          const contrassegno = parseNumero(getRawEmmCell(r, contrassegnoIdx), { thousandsDot: false, fallback: 0 });
           const noteStatus = getColCell(r, noteIdx);
 
           const rowTextLow = (mov + ' ' + mittente + ' ' + destinatario).toLowerCase();
@@ -1945,7 +1972,7 @@
             anno: getColCell(r, annoIdx),
             mov,
             ldv,
-            data: formatDisplayDate(dataRaw),
+            data: formattedData,
             mittente,
             destinatario,
             localita: loc,
@@ -1961,7 +1988,7 @@
         }
 
         if (!rows.length) {
-          throw new Error('Nessuna spedizione valida trovata nel CSV Borderò EMM.');
+          throw new Error('Nessuna spedizione valida trovata nel file Borderò EMM.');
         }
 
         return {
@@ -1972,6 +1999,28 @@
           rows,
           modeBRows: [],
         };
+      }
+
+      function parseEmmCsv(text, fileName, forcedDelimiter) {
+        const cleanRaw = String(text == null ? '' : text)
+          .replace(/\u0000/g, '')
+          .replace(/[\uFEFF\uFFFE]/g, '')
+          .trim();
+        const { cleanedText, firstLine, nonEmptyLines } = cleanCsvTextAndFirstLine(cleanRaw);
+        const firstRowLine = (nonEmptyLines && nonEmptyLines[0]) || firstLine || '';
+
+        let sep = forcedDelimiter;
+        if (!sep) {
+          const tabCount = (firstRowLine.match(/\t/g) || []).length;
+          const commaCount = (firstRowLine.match(/,/g) || []).length;
+          const semiCount = (firstRowLine.match(/;/g) || []).length;
+          if (tabCount > commaCount && tabCount >= semiCount) sep = '\t';
+          else if (semiCount > commaCount && semiCount > tabCount) sep = ';';
+          else sep = ',';
+        }
+
+        const rawRows = parseCSV(cleanedText, sep);
+        return parseEmmFromMatrix(rawRows, fileName);
       }
       const parseEmmCSV = parseEmmCsv;
 
@@ -2363,18 +2412,79 @@
         return prefix.replace(/^\s+/, '').startsWith('%PDF');
       }
 
+      function isExcelBinaryFile(bytes, lowerName) {
+        if (lowerName.endsWith('.xls') || lowerName.endsWith('.xlsx')) return true;
+        if (!bytes || bytes.length < 2) return false;
+        if (bytes[0] === 0xD0 && bytes[1] === 0xCF) return true;
+        if (bytes.length >= 4) {
+          const isOle2 = bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+          const isZip = bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04;
+          if (isOle2 || isZip) return true;
+        }
+        return false;
+      }
+
       async function processUploadedFile(file) {
         clearError();
         setLoading(true, `Elaborazione di "${file.name || 'file'}"...`);
 
         try {
-          const buffer = await readFileAsArrayBuffer(file);
+          const buf = file.arrayBuffer ? await file.arrayBuffer() : await readFileAsArrayBuffer(file);
+          const bytes = new Uint8Array(buf);
+          const lowerName = String(file.name || '').trim().toLowerCase();
           let parsedData = null;
 
-          if (isPdfBufferOrName(buffer, file.name)) {
-            parsedData = await parseZustPDF(buffer, file.name);
+          if (isPdfBufferOrName(buf, file.name)) {
+            parsedData = await parseZustPDF(buf, file.name);
+          } else if (isExcelBinaryFile(bytes, lowerName)) {
+            // File Excel binario (.xls / .xlsx o firma OLE2/ZIP): MAI usare TextDecoder
+            if (!window.XLSX) {
+              throw new Error('Libreria SheetJS (XLSX) non disponibile. Verifica la connessione internet per aprire file Excel (.xls / .xlsx).');
+            }
+            const wb = window.XLSX.read(buf, { type: 'array' });
+            const firstSheetName = wb && wb.SheetNames && wb.SheetNames[0];
+            const sheet = firstSheetName ? wb.Sheets[firstSheetName] : null;
+            if (!sheet) {
+              throw new Error('Il file Excel non contiene fogli leggibili.');
+            }
+            const rawMatrix = window.XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            const rowsMatrix = Array.isArray(rawMatrix)
+              ? rawMatrix.filter((r) => Array.isArray(r) && r.some((c) => cleanText(c) !== ''))
+              : [];
+
+            if (rowsMatrix.length < 2) {
+              throw new Error('Il file Excel non contiene righe dati valide.');
+            }
+
+            const rowToSearchText = (r) =>
+              (Array.isArray(r) ? r : [])
+                .map((c) =>
+                  String(c == null ? '' : c)
+                    .normalize('NFKD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[\uFEFF\u0000\?]/g, '')
+                )
+                .join(' ')
+                .toLowerCase();
+
+            const headerWindowText = rowsMatrix.slice(0, 5).map(rowToSearchText).join(' ');
+            const looksEmm =
+              headerWindowText.includes('ldv') ||
+              headerWindowText.includes('mov.') ||
+              headerWindowText.includes('destinatario') ||
+              headerWindowText.includes('emm');
+            const looksSonepar =
+              headerWindowText.includes('bolla') ||
+              headerWindowText.includes('itin');
+
+            if (looksSonepar && !looksEmm) {
+              parsedData = parseSoneparFromMatrix(rowsMatrix, file.name);
+            } else {
+              parsedData = parseEmmFromMatrix(rowsMatrix, file.name);
+            }
           } else {
-            const text = decodeTextBuffer(buffer);
+            // File di testo (.csv / .txt) che NON inizia con byte binari Excel
+            const text = decodeTextBuffer(buf);
             parsedData = detectAndParseCsv(text, file.name);
           }
 
