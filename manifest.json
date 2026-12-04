@@ -10,16 +10,10 @@
   "theme_color": "#1e3a8a",
   "icons": [
     {
-      "src": "https://flaticon.com",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%231e3a8a'/%3E%3Crect x='80' y='150' width='230' height='165' rx='16' fill='%23ffffff'/%3E%3Cpath d='M310 195h72l44 52v68H310z' fill='%2393c5fd'/%3E%3Ccircle cx='155' cy='340' r='38' fill='%230f172a' stroke='%23ffffff' stroke-width='12'/%3E%3Ccircle cx='370' cy='340' r='38' fill='%230f172a' stroke='%23ffffff' stroke-width='12'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
