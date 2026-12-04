@@ -216,6 +216,35 @@
       background-color: #B91C1C;
     }
 
+    .btn-dark {
+      background-color: #334155;
+      color: #FFFFFF;
+    }
+
+    .btn-dark:hover {
+      background-color: #1E293B;
+    }
+
+    .btn-indigo {
+      background-color: #4338CA;
+      color: #FFFFFF;
+    }
+
+    .btn-indigo:hover {
+      background-color: #3730A3;
+    }
+
+    .btn-compact-active {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .btn-compact-active:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
     .btn-sm {
       min-height: 40px;
       padding: 8px 14px;
@@ -226,6 +255,137 @@
       min-height: 40px;
       padding: 8px 12px;
       font-size: 0.8125rem;
+    }
+
+    /* Modalità Vista Compatta a Schermo (Smartphone / Desktop) */
+    body.view-compact th,
+    body.view-compact td {
+      font-size: 0.72rem;
+      padding: 3px 5px;
+      line-height: 1.15;
+    }
+
+    body.view-compact .group-header {
+      margin: 8px 0 4px 0;
+      padding: 4px 8px;
+      font-size: 0.88rem;
+      gap: 6px;
+    }
+
+    body.view-compact .group-header .section-head-info {
+      gap: 6px;
+    }
+
+    body.view-compact .group-header .section-title,
+    body.view-compact .group-header .itin-block-title {
+      font-size: 0.88rem;
+      line-height: 1.15;
+    }
+
+    body.view-compact .group-header .section-meta {
+      font-size: 0.72rem;
+      line-height: 1.15;
+    }
+
+    body.view-compact .group-header .btn-group-del {
+      min-height: 28px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+    }
+
+    body.view-compact .distinta-title-box,
+    body.view-compact .table-wrap {
+      margin: 6px;
+    }
+
+    body.view-compact .distinta-title-box {
+      padding: 8px 10px;
+    }
+
+    body.view-compact .distinta-title-box .distinta-title {
+      font-size: 1.35rem;
+    }
+
+    body.view-compact .distinta-title-box .distinta-date-big {
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    body.view-compact .distinta-title-box .distinta-meta-sub {
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    body.view-compact .distinta-sheet {
+      padding: 8px 6px;
+    }
+
+    body.view-compact .summary-banner {
+      margin: 6px;
+      padding: 8px 10px;
+    }
+
+    body.view-compact .summary-banner-header {
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    body.view-compact .summary-banner-header h2 {
+      font-size: 0.95rem;
+    }
+
+    body.view-compact .summary-banner-date {
+      font-size: 0.75rem;
+    }
+
+    body.view-compact .kpi-grid {
+      gap: 6px;
+    }
+
+    body.view-compact .kpi-cell {
+      padding: 6px 8px;
+    }
+
+    body.view-compact .kpi-value {
+      font-size: 1rem;
+    }
+
+    body.view-compact .section-block {
+      margin-bottom: 10px;
+    }
+
+    body.view-compact .editable-hint {
+      margin: 6px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+    }
+
+    body.view-compact .grand-total-bar {
+      margin: 8px 6px 2px;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+
+    body.view-compact .grand-total-label {
+      font-size: 0.8rem;
+    }
+
+    body.view-compact .grand-total-metrics {
+      gap: 10px;
+      font-size: 0.75rem;
+    }
+
+    body.view-compact .cod-highlight,
+    body.view-compact .flag-tag {
+      font-size: 0.68rem;
+      padding: 1px 4px;
+    }
+
+    body.view-compact .btn-row-del {
+      min-width: 26px;
+      min-height: 26px;
+      padding: 2px 5px;
+      font-size: 0.72rem;
     }
 
     .exit-screen {
@@ -1001,6 +1161,11 @@
       margin: 10mm;
     }
 
+    @page compact {
+      size: A4 landscape;
+      margin: 4mm;
+    }
+
     @media print {
       * {
         -webkit-print-color-adjust: exact !important;
@@ -1056,13 +1221,20 @@
       .table-wrap {
         border: none !important;
         border-radius: 0 !important;
+        margin: 0 !important;
         padding: 0 !important;
         overflow: visible !important;
         box-shadow: none !important;
       }
 
+      .group-header,
+      .section-head {
+        margin: 0 0 8px 0 !important;
+        padding: 0 !important;
+      }
+
       .summary-banner {
-        margin-bottom: 12px !important;
+        margin: 0 0 12px 0 !important;
         padding: 8px 10px !important;
         border: 1px solid #94A3B8 !important;
       }
@@ -1134,6 +1306,8 @@
 
       th, td {
         padding: 5px 6px !important;
+        font-size: 8.5pt !important;
+        line-height: 1.3 !important;
         border: 1px solid #CBD5E1 !important;
       }
 
@@ -1156,8 +1330,146 @@
       td.col-peso[contenteditable="true"] {
         border-left: 1px solid #94A3B8 !important;
       }
+
+      /* Stampa 1 Foglio (modalità compatta) */
+      body.print-compact {
+        page: compact;
+        font-size: 7pt !important;
+        line-height: 1.1 !important;
+      }
+
+      body.print-compact .distinta-title-box,
+      body.print-compact .distinta-header,
+      body.print-compact .print-only-header {
+        padding: 4px 8px !important;
+        margin-bottom: 4px !important;
+      }
+
+      body.print-compact .distinta-title-box h1,
+      body.print-compact .distinta-title-box .distinta-title,
+      body.print-compact .distinta-header .distinta-title,
+      body.print-compact .print-only-header h1 {
+        font-size: 12pt !important;
+        line-height: 1.15 !important;
+      }
+
+      body.print-compact .distinta-title-box p,
+      body.print-compact .distinta-title-box .distinta-date-big,
+      body.print-compact .distinta-title-box .distinta-meta-sub,
+      body.print-compact .distinta-header .distinta-date-big,
+      body.print-compact .distinta-header .distinta-meta-sub,
+      body.print-compact .print-only-header p {
+        font-size: 8pt !important;
+        line-height: 1.15 !important;
+        margin: 1px 0 0 !important;
+      }
+
+      body.print-compact .summary-banner {
+        margin-bottom: 4px !important;
+        padding: 4px 8px !important;
+      }
+
+      body.print-compact .summary-banner-header {
+        margin-bottom: 3px !important;
+      }
+
+      body.print-compact .summary-banner-header h2 {
+        font-size: 10pt !important;
+      }
+
+      body.print-compact .summary-banner-date {
+        font-size: 8pt !important;
+      }
+
+      body.print-compact .kpi-grid {
+        gap: 3px !important;
+      }
+
+      body.print-compact .kpi-cell {
+        padding: 3px 5px !important;
+      }
+
+      body.print-compact .kpi-label,
+      body.print-compact .kpi-sub {
+        font-size: 6.5pt !important;
+        line-height: 1.1 !important;
+      }
+
+      body.print-compact .kpi-value {
+        font-size: 8.5pt !important;
+        line-height: 1.1 !important;
+      }
+
+      body.print-compact .section-block {
+        margin-bottom: 4px !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+        break-before: auto !important;
+        page-break-before: auto !important;
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+
+      body.print-compact .group-header,
+      body.print-compact .section-head {
+        margin: 4px 0 2px 0 !important;
+        padding: 0 !important;
+        font-size: 8.5pt !important;
+        line-height: 1.15 !important;
+        break-after: avoid-page;
+      }
+
+      body.print-compact .group-header .section-title,
+      body.print-compact .group-header .itin-block-title,
+      body.print-compact .section-title,
+      body.print-compact .itin-block-title {
+        font-size: 8.5pt !important;
+        line-height: 1.15 !important;
+      }
+
+      body.print-compact .group-header .section-meta,
+      body.print-compact .section-meta {
+        font-size: 7pt !important;
+        line-height: 1.1 !important;
+      }
+
+      body.print-compact table {
+        margin-bottom: 4px !important;
+        font-size: 7pt !important;
+        line-height: 1.1 !important;
+      }
+
+      body.print-compact th,
+      body.print-compact td {
+        padding: 2px 4px !important;
+        font-size: 7pt !important;
+        line-height: 1.1 !important;
+      }
+
+      body.print-compact .cod-highlight,
+      body.print-compact .flag-tag {
+        font-size: 6.5pt !important;
+        padding: 0 3px !important;
+        line-height: 1.1 !important;
+      }
+
+      body.print-compact .grand-total-bar {
+        margin-top: 4px !important;
+        padding: 4px 8px !important;
+        gap: 6px !important;
+      }
+
+      body.print-compact .grand-total-label {
+        font-size: 8pt !important;
+      }
+
+      body.print-compact .grand-total-metrics {
+        font-size: 7pt !important;
+        gap: 8px !important;
+      }
     }
   </style>
+  <style id="dynamicPrintPageStyle"></style>
 <script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
 <body>
   <header class="topbar no-print">
@@ -1235,7 +1547,9 @@
         <div class="action-strip">
           <button type="button" class="btn btn-secondary btn-sm" id="changeFileBtn">Carica altro file</button>
           <button type="button" class="btn btn-secondary btn-sm" id="shareBtn">Condividi Riepilogo</button>
-          <button type="button" class="btn btn-primary btn-sm" id="printBtn">Stampa / Salva PDF</button>
+          <button type="button" class="btn btn-secondary btn-sm no-print" id="toggleCompactViewBtn" aria-pressed="false">Vista Compatta</button>
+          <button type="button" class="btn btn-dark btn-sm no-print" id="printNormalBtn">Stampa Normale</button>
+          <button type="button" class="btn btn-indigo btn-sm no-print" id="printCompactBtn">Stampa 1 Foglio</button>
           <button type="button" class="btn btn-danger btn-sm no-print" id="exitToolbarBtn">Esci</button>
         </div>
       </div>
@@ -1265,7 +1579,7 @@
         </div>
       </div>
 
-      <div id="printOnlyHeader" class="print-only-header">
+      <div id="printOnlyHeader" class="print-only-header distinta-title-box">
         <h1 id="printHeaderTitle">Riepilogo Distinta di Trasporto</h1>
         <p id="printHeaderSub"></p>
       </div>
@@ -1332,7 +1646,10 @@
         navResetBtn: document.getElementById('navResetBtn'),
         changeFileBtn: document.getElementById('changeFileBtn'),
         shareBtn: document.getElementById('shareBtn'),
-        printBtn: document.getElementById('printBtn'),
+        toggleCompactViewBtn: document.getElementById('toggleCompactViewBtn'),
+        printNormalBtn: document.getElementById('printNormalBtn'),
+        printCompactBtn: document.getElementById('printCompactBtn'),
+        dynamicPrintPageStyle: document.getElementById('dynamicPrintPageStyle'),
         downloadExcelBtn: document.getElementById('downloadExcelBtn'),
         restoreBanner: document.getElementById('restoreBanner'),
         restoreText: document.getElementById('restoreText'),
@@ -2691,7 +3008,7 @@
           </div>
 
           <div class="section-block">
-            <div class="section-head">
+            <div class="section-head group-header">
               <div class="section-head-info">
                 <h3 class="section-title">Riepilogo per Itinerario (Itin)</h3>
                 <span class="section-meta">${fmtInt(sortedItins.length)} itinerari</span>
@@ -2772,7 +3089,7 @@
 
           html += `
             <div class="section-block">
-              <div class="section-head">
+              <div class="section-head group-header">
                 <div class="section-head-info">
                   <h3 class="section-title">Itinerario ${escapeHtml(g.itin)}</h3>
                   <span class="section-meta">${fmtInt(g.spedizioni)} spedizioni · ${fmtInt(g.colli)} colli · Vol: ${escapeHtml(gVol)}${g.codVal > 0 ? ` · Contrassegni: ${fmtEuro(g.codVal)}` : ''}</span>
@@ -2986,7 +3303,7 @@
 
           blocksHtml += `
             <div class="section-block">
-              <div class="section-head">
+              <div class="section-head group-header">
                 <div class="section-head-info">
                   <h3 class="section-title itin-block-title">Itinerario ${escapeHtml(itin)}</h3>
                   <span class="section-meta">${fmtInt(sub.count)} spedizioni</span>
@@ -3034,7 +3351,7 @@
 
         el.contentViewport.innerHTML = `
           <div class="distinta-sheet" id="modeBSheet">
-            <div class="distinta-header">
+            <div class="distinta-header distinta-title-box">
               <h1 class="distinta-title">Distinta Sonepar</h1>
               <p class="distinta-date-big">Data di creazione: ${escapeHtml(creationDate)}</p>
               <p class="distinta-meta-sub">Data file (U.M.): <strong>${escapeHtml(state.fileDate)}</strong> &nbsp;·&nbsp; Itinerari: <strong>${escapeHtml(activeItinsList)}</strong> &nbsp;·&nbsp; Spedizioni totali: <strong>${fmtInt(gt.count)}</strong></p>
@@ -3159,7 +3476,7 @@
           </div>
 
           <div class="section-block">
-            <div class="section-head">
+            <div class="section-head group-header">
               <div class="section-head-info">
                 <h3 class="section-title">Riepilogo per Provincia di Destinazione</h3>
                 <span class="section-meta">${fmtInt(provList.length)} province</span>
@@ -3224,7 +3541,7 @@
         for (const g of provList) {
           html += `
             <div class="section-block">
-              <div class="section-head">
+              <div class="section-head group-header">
                 <div class="section-head-info">
                   <h3 class="section-title">Provincia ${escapeHtml(g.prov)}</h3>
                   <span class="section-meta">${fmtInt(g.sped)} spedizioni · ${fmtInt(g.colli)} colli · ${fmtDec(g.peso, 2)} kg · ${fmtDec(g.cub, 3)} m³</span>
@@ -3355,7 +3672,7 @@
           </div>
 
           <div class="section-block">
-            <div class="section-head">
+            <div class="section-head group-header">
               <div class="section-head-info">
                 <h3 class="section-title">Riepilogo per Provincia di Destinazione</h3>
                 <span class="section-meta">${fmtInt(provList.length)} province</span>
@@ -3417,7 +3734,7 @@
         for (const g of provList) {
           html += `
             <div class="section-block">
-              <div class="section-head">
+              <div class="section-head group-header">
                 <div class="section-head-info">
                   <h3 class="section-title">Provincia ${escapeHtml(g.prov)}</h3>
                   <span class="section-meta">${fmtInt(g.sped)} spedizioni · ${fmtInt(g.colli)} colli · ${fmtDec(g.peso, 2)} kg</span>
@@ -3755,6 +4072,8 @@
         el.soneparModeSwitch.classList.add('hidden');
         el.modeBActions.classList.add('hidden');
         el.searchBoxWrap.classList.add('hidden');
+        document.body.classList.remove('view-compact', 'print-compact');
+        syncCompactViewBtn();
       }
 
       function resetToUpload() {
@@ -3864,7 +4183,54 @@
 
       el.downloadExcelBtn.addEventListener('click', exportModeBExcel);
       el.shareBtn.addEventListener('click', handleShare);
-      el.printBtn.addEventListener('click', () => window.print());
+
+      function syncCompactViewBtn() {
+        if (!el.toggleCompactViewBtn) return;
+        const active = document.body.classList.contains('view-compact');
+        el.toggleCompactViewBtn.textContent = active ? 'Vista Normale' : 'Vista Compatta';
+        el.toggleCompactViewBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        el.toggleCompactViewBtn.classList.toggle('btn-compact-active', active);
+        el.toggleCompactViewBtn.classList.toggle('btn-secondary', !active);
+      }
+
+      if (el.toggleCompactViewBtn) {
+        el.toggleCompactViewBtn.addEventListener('click', () => {
+          document.body.classList.toggle('view-compact');
+          syncCompactViewBtn();
+        });
+      }
+
+      function setCompactPrintMode(enabled) {
+        if (enabled) {
+          document.body.classList.add('print-compact');
+          if (el.dynamicPrintPageStyle) {
+            el.dynamicPrintPageStyle.textContent = '@page { size: A4 landscape; margin: 4mm; }';
+          }
+        } else {
+          document.body.classList.remove('print-compact');
+          if (el.dynamicPrintPageStyle) {
+            el.dynamicPrintPageStyle.textContent = '@page { size: A4 landscape; margin: 10mm; }';
+          }
+        }
+      }
+
+      if (el.printNormalBtn) {
+        el.printNormalBtn.addEventListener('click', () => {
+          setCompactPrintMode(false);
+          window.print();
+        });
+      }
+
+      if (el.printCompactBtn) {
+        el.printCompactBtn.addEventListener('click', () => {
+          setCompactPrintMode(true);
+          window.print();
+        });
+      }
+
+      window.onafterprint = function () {
+        setCompactPrintMode(false);
+      };
 
       // =========================================================
       // PWA: INSTALL PROMPT, OFFLINE STATUS, SERVICE WORKER & SHARE TARGET
@@ -3956,3 +4322,4 @@
   </script>
 </body>
 </html>
+
